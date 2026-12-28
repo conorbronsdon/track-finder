@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Social preview</title>
+<!-- app.png is index.html opened offline with its own placeholder tracklist through the documented tracks/go parameters. -->
+<!-- Render with card.py from https://github.com/conorbronsdon/agent-skills/tree/main/social-preview -->
+<style>
+:root{--bg:#101216;--ink:#f5f4ef;--muted:#a9adb8;--panel:#1a1d24;--accent:#ff9f5a;--bad:#ff7a66;--good:#6fdc9a;
+  --sans:Inter,"Segoe UI","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",Consolas,Menlo,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:640px;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);display:grid;grid-template-columns:464px 636px;gap:52px;padding:64px}
+.copy{display:flex;flex-direction:column}
+h1{font:700 60px/1.05 var(--mono);letter-spacing:-2px;white-space:nowrap}
+.headline{font-size:38px;line-height:1.2;font-weight:600;margin-top:30px}
+.support{font-size:25px;line-height:1.4;color:var(--muted);margin-top:22px}
+.foot{margin-top:auto;font-size:21px;color:var(--muted)}
+.panel{align-self:center;background:var(--panel);border-top:6px solid var(--accent);border-radius:4px;padding:30px 32px}
+.app{align-self:center}.paste{background:var(--panel);border-top:6px solid var(--accent);padding:18px 22px;font:23px/1.45 var(--mono);white-space:pre-wrap;margin-bottom:14px}
+img{display:block;width:636px;height:348px;}
+</style></head><body>
+<div class="copy">
+  <h1>track-finder</h1>
+  <p class="headline">Paste a tracklist, get a search link for every track</p>
+  <p class="support">SoundCloud, Spotify, YouTube, Apple Music, Beatport, Bandcamp and more</p>
+  <p class="foot">Conor Bronsdon &middot; Chain of Thought</p>
+</div>
+<div class="app"><div class="paste">Friction &amp; Circadian - Interstellar
+Kanine - Release Me
+Sub Focus - Original Don</div><img src="social-preview-assets/app.png" alt=""></div>
+</body></html>
