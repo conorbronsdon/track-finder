@@ -2,6 +2,7 @@ playlist_results.json
 *.html
 !index.html
 !bookmarklet.html
+!docs/social-preview.html
 __pycache__/
 .soundcloud-playwright-profile/
 .vercel
