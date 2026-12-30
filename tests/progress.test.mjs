@@ -1,5 +1,5 @@
 // Zero-dependency test for carryProgress() in index.html.
-// Run: node tests/progress.test.mjs
+// Run: node --test tests/*.test.mjs
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 

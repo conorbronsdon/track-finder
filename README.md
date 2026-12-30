@@ -43,6 +43,9 @@ Artist<TAB>Title      (paste from a spreadsheet)
 1. Artist - Title     (numbered list)
 • Artist - Title      (bulleted list)
 "Artist" - "Title"    (quotes are stripped)
+[12:41] Artist - Title       (timestamps are stripped: [12:41], (12:41), 1:12:41)
+12:41 - 3. Artist - Title    (a dash or track number after the timestamp too)
+Artist - Title [Label] [Free DL]    (trailing [tags] are stripped)
 ```
 
 Hyphenated names like `D-Nox` survive because the hyphen splitter requires a space on at least one side. Lines with no recognized separator are searched as a single phrase.
@@ -97,7 +100,7 @@ For bookmarklets, shareable links, browser extensions, or third-party integratio
 | Param | Value | Effect |
 |-------|-------|--------|
 | `tracks` | URL-encoded tracklist, one per line (`%0A` between lines) | Populates the textarea |
-| `platform` | `soundcloud` / `spotify` / `youtube` / `apple` / `beatport` | Sets the search platform |
+| `platform` | `soundcloud` / `spotify` / `youtube` / `apple` / `beatport` / `tidal` / `bandcamp` / `deezer` / `mixcloud` | Sets the search platform |
 | `name` | Playlist name | Populates the Playlist Name field |
 | `go` | `1` | Auto-generates and jumps straight to results |
 
@@ -114,7 +117,7 @@ All params are optional. Use any combination. The user can still edit the textar
 Zero-dependency, needs only Node 18+:
 
 ```bash
-node tests/progress.test.mjs
+node --test tests/*.test.mjs
 ```
 
 ## Contributing
