@@ -305,19 +305,20 @@ function parseTracklist(text) {
   const LIST_MARKER_RE = /^[\s>]*(?:\d+[.):\]]|[-*•·▸→])\s+/;
   const QUOTE_RE = /^["'`\u2018\u2019\u201C\u201D]+|["'`\u2018\u2019\u201C\u201D]+$/g;
   // 1001tracklists-style copy-paste cleanup:
-  //   leading timestamps like [8:23], [00:12:34], 1:23:45
+  //   leading timestamps like [8:23], (0:00), [00:12:34], 1:23:45, with an
+  //   optional dash or pipe after them ("00:00 - Artist - Title")
   //   w/ prefix (overlay / mashup marker)
   //   [ID] only lines (unknown tracks — nothing to search for)
   //   trailing [Label] / [Free DL] style tags (keep remix info in parens)
-  const TIMESTAMP_RE = /^\[?\d{1,2}:\d{2}(?::\d{2})?\]?\s+/;
+  const TIMESTAMP_RE = /^[\[(]?\d{1,2}:\d{2}(?::\d{2})?[\])]?\s+(?:[-–—―|]\s+)?/;
   // Whole-line timestamp: "05:10", "1:23:45", "[12:41]". No text after.
-  const TIMESTAMP_ONLY_RE = /^\[?\d{1,2}:\d{2}(?::\d{2})?\]?$/;
+  const TIMESTAMP_ONLY_RE = /^[\[(]?\d{1,2}:\d{2}(?::\d{2})?[\])]?$/;
   // Section-header style lines — "Hot Right Now:", "Killer Cut:", "played:",
   // "Club Toolroom:". Anything short that ends in a colon with no content after.
   const HEADER_LINE_RE = /^[^:]{1,40}:$/;
   const OVERLAY_PREFIX_RE = /^w\/\s+/i;
   const ID_ONLY_RE = /^\[?\s*id\s*\]?$/i;
-  const TRAILING_TAG_RE = /\s*\[[^\]]+\]\s*$/;
+  const TRAILING_TAG_RE = /(?:\s*\[[^\]]+\])+\s*$/;
   // Cruft patterns from 1001tracklists / similar sites when the whole page
   // is select-all copy-pasted rather than using the export feature.
   // Matches whole-line garbage, not substrings, so real track data is safe.
@@ -344,7 +345,9 @@ function parseTracklist(text) {
     // Separator-less lines appearing 3+ times are page chrome, not tracks
     if (!SEP_RE.test(line) && (repeatCounts.get(line.toLowerCase()) || 0) >= 3) continue;
     line = line.replace(LIST_MARKER_RE, "").trim();
-    line = line.replace(TIMESTAMP_RE, "").trim();
+    const untimed = line.replace(TIMESTAMP_RE, "").trim();
+    // The track number can also come after the timestamp: "[00:00] 1. Artist".
+    if (untimed !== line) line = untimed.replace(LIST_MARKER_RE, "").trim();
     line = line.replace(OVERLAY_PREFIX_RE, "").trim();
     if (!line || ID_ONLY_RE.test(line) || TIMESTAMP_ONLY_RE.test(line) || HEADER_LINE_RE.test(line)) continue;
     line = line.replace(TRAILING_TAG_RE, "").trim();
@@ -422,10 +425,11 @@ function getSavedPlaylists() {
 
 function savePlaylistIndex(name, trackCount) {
   let playlists = getSavedPlaylists();
-  if (!playlists.find(p => p.name === name)) {
-    playlists.push({ name, count: trackCount });
-    localStorage.setItem("sc-finder-index", JSON.stringify(playlists));
-  }
+  const existing = playlists.find(p => p.name === name);
+  // Regenerating under the same name replaces the tracks, so the count follows.
+  if (existing) existing.count = trackCount;
+  else playlists.push({ name, count: trackCount });
+  localStorage.setItem("sc-finder-index", JSON.stringify(playlists));
 }
 
 function removePlaylistIndex(name) {
@@ -1097,8 +1101,10 @@ function updateCreatePlaylistBtn() {
 }
 
 // Share button — build a URL with current tracks + platform + name, copy it.
+// Opened from disk, the page has no web origin, so link to the live site.
 function buildShareURL() {
-  const url = new URL(window.location.origin + "/");
+  const origin = window.location.protocol === "file:" ? "https://track-finder.vercel.app" : window.location.origin;
+  const url = new URL(origin + "/");
   const lines = currentTracks.map(([a, t]) => {
     if (a && t) return a + " - " + t;
     return a || t || "";
@@ -1180,7 +1186,7 @@ document.querySelectorAll(".chip").forEach(chip => {
 // URL param ingestion — lets any tool (bookmarklet, share link, extension)
 // pre-fill the app and optionally jump straight to results.
 //   ?tracks=<urlencoded newline-delimited list>
-//   ?platform=soundcloud|spotify|youtube|apple|beatport
+//   ?platform=<any key of PLATFORMS>
 //   ?name=<playlist name>
 //   ?go=1   auto-generate after populating
 function ingestURLParams() {
